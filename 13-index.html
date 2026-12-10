@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FIGGO — مجسمات فينيل من الشارع</title>
+<meta name="description" content="فيجو FIGGO: مجسمات فينيل محدودة وملابس وإكسسوارات من عالم الشارع. متجر عربي بأسعار بالمصري.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23F03700%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial Black%27 font-size=%2716%27 font-style=%27italic%27 fill=%27%23fff%27 text-anchor=%27middle%27%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#F03700;--n:clamp(0.62px,min(6.25vw,11.111vh),1.25px)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+body{transition:background .2s}
+img,video{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.lat{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+#flood{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#flood i{position:absolute;width:320px;height:320px;border-radius:50%;will-change:transform;transform:scale(0)}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;z-index:1}
+#far{position:absolute;inset:0;background:url(assets/far.webp) no-repeat;background-size:1600px 900px;will-change:transform;transition:opacity .5s}
+#word{position:absolute;left:0;right:0;top:-30px;height:400px;overflow:hidden;pointer-events:none;will-change:transform}
+.w{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.w span{display:block;white-space:nowrap;font-family:"Aref Ruqaa",serif;font-weight:700;color:#fff;line-height:1;letter-spacing:0;will-change:transform}
+.fig{position:absolute;will-change:transform;transition:opacity .45s,transform .9s cubic-bezier(.7,0,.15,1)}
+.fig .b{position:absolute;inset:0;overflow:visible;transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .9s ease}
+body.pre .fig .b{transform:translateY(80px);opacity:0}
+.fig.spin .im{visibility:hidden}
+.fig .im{position:absolute;inset:0;background-repeat:no-repeat;background-size:1600px 900px}
+.fig canvas{position:absolute;pointer-events:none}
+.fig .hit{position:absolute;inset:6% 12% 0 12%;border-radius:40% 40% 30% 30%;pointer-events:auto}
+body.hovering .fig .hit{cursor:none}
+.fig .gl{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:20px;white-space:nowrap;opacity:0;transition:opacity .4s}
+body.sets .fig .gl{opacity:1}
+body.focus .fig:not(.on){opacity:0;pointer-events:none}
+body.focus #far{opacity:0}
+body.sets #word,body.sets #far{opacity:0}
+body.sets #far{pointer-events:none}
+#ui{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .8s .4s}
+body:not(.pre) #ui{opacity:1}
+#ui>*{pointer-events:auto}
+body.pre #ui{opacity:0}
+/* top bar */
+#top{position:absolute;top:0;left:0;right:0;height:calc(var(--n)*60);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--n)*30);font-family:"IBM Plex Sans Arabic",sans-serif}
+#top .l,#top .r{display:flex;align-items:center;gap:calc(var(--n)*16);font-weight:700;font-size:calc(var(--n)*17)}
+#top .l .sig{width:calc(var(--n)*20);height:calc(var(--n)*12)}
+#top .r{gap:calc(var(--n)*14)}
+.batt{width:calc(var(--n)*28);height:calc(var(--n)*14);border:calc(var(--n)*2) solid #fff;border-radius:calc(var(--n)*3);position:relative}
+.batt::after{content:"";position:absolute;right:calc(var(--n)*-5);top:50%;transform:translateY(-50%);width:calc(var(--n)*3);height:calc(var(--n)*5);background:#fff;border-radius:0 1px 1px 0}
+#logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Archivo","Arial Black",sans-serif;font-style:italic;font-weight:900;font-size:calc(var(--n)*40);letter-spacing:-.01em;line-height:1}
+#logo sup{font-style:normal;font-size:.35em;vertical-align:.95em;margin-right:.1em}
+#bag{display:flex;align-items:center;height:calc(var(--n)*38);border:calc(var(--n)*2) solid #fff;border-radius:999px;padding:0 calc(var(--n)*30);font-weight:700;font-size:calc(var(--n)*17);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#bag.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15);background:#fff;color:#111}100%{transform:scale(1)}}
+/* qr */
+#qr{position:absolute;left:calc(var(--n)*30);top:calc(var(--n)*84);width:calc(var(--n)*63);height:calc(var(--n)*63);background:#fff;padding:calc(var(--n)*3);border-radius:calc(var(--n)*2)}
+#qr svg{width:100%;height:100%;display:block}
+/* view toggle */
+#tg{position:absolute;right:calc(var(--n)*30);top:50%;transform:translateY(-60%);width:calc(var(--n)*42);height:calc(var(--n)*156);background:#fff;border-radius:999px;box-shadow:0 calc(var(--n)*6) calc(var(--n)*22) #0003;display:flex;flex-direction:column;overflow:hidden;padding:calc(var(--n)*6)}
+#tg .kn{position:absolute;left:calc(var(--n)*6);right:calc(var(--n)*6);height:calc(50% - calc(var(--n)*6));background:#111;border-radius:999px;transition:transform .45s cubic-bezier(.6,0,.2,1)}
+#tg[data-on="0"] .kn{transform:translateY(0)}
+#tg[data-on="1"] .kn{transform:translateY(100%)}
+#tg button{flex:1;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:800;font-size:calc(var(--n)*14);letter-spacing:.02em;color:#111;transition:color .35s}
+#tg[data-on="0"] button:first-child,#tg[data-on="1"] button:last-child{color:#fff}
+#tg button span{writing-mode:vertical-rl;transform:rotate(180deg)}
+/* bottom bar */
+#bot{position:absolute;left:0;right:0;bottom:0;height:calc(var(--n)*170);padding:0 calc(var(--n)*30) calc(var(--n)*28);display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--n)*20)}
+#idx{width:calc(var(--n)*360);flex:0 0 auto}
+#idx .row{display:flex;align-items:center;gap:calc(var(--n)*14)}
+#num{font-weight:700;font-size:calc(var(--n)*19);font-variant-numeric:tabular-nums}
+#dots{width:calc(var(--n)*32);height:calc(var(--n)*32);border:calc(var(--n)*2) solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.02em;transition:background .25s,color .25s}
+#dots:hover{background:#fff;color:#111}
+#nmask{height:calc(var(--n)*86);overflow:hidden;margin-top:calc(var(--n)*6);position:relative}
+#nname{position:absolute;right:0;bottom:0;font-family:"Archivo","Arial Black",sans-serif;font-style:italic;font-weight:900;font-size:calc(var(--n)*92);line-height:.95;white-space:nowrap;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+#chips{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--n)*22);flex:1}
+.chip{display:flex;align-items:center;gap:calc(var(--n)*12);width:calc(var(--n)*250);height:calc(var(--n)*78);background:#fff;border-radius:999px;padding:calc(var(--n)*6);box-shadow:0 calc(var(--n)*4) calc(var(--n)*18) #0001;color:#111;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .3s;text-align:right}
+.chip:hover{transform:translateY(calc(var(--n)*-4))}
+.chip.out{transform:translateY(calc(var(--n)*130));opacity:0}
+.chip .th{width:calc(var(--n)*66);height:calc(var(--n)*66);border-radius:50%;flex:0 0 auto;background-repeat:no-repeat;background-size:1600px 900px;background-color:#f2f2f2}
+.chip .tx{display:flex;flex-direction:column;line-height:1.15;overflow:hidden}
+.chip .tx b{font-weight:800;font-size:calc(var(--n)*21);white-space:nowrap}
+.chip .tx i{font-style:normal;font-weight:700;font-size:calc(var(--n)*21);font-variant-numeric:tabular-nums}
+#shopthis{display:flex;align-items:center;gap:calc(var(--n)*14);flex:0 0 auto}
+#shopthis .t{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:calc(var(--n)*44);line-height:1.45;white-space:nowrap}
+#shopthis .c{width:calc(var(--n)*86);height:calc(var(--n)*86);border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+#shopthis:hover .c{transform:rotate(90deg) scale(1.06)}
+#shopthis .c svg{width:calc(var(--n)*34);height:calc(var(--n)*34)}
+/* view pill */
+#pill{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Aref Ruqaa",serif;font-weight:700;font-size:24px;z-index:20;pointer-events:none;opacity:0;scale:.3;transition:scale .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;will-change:transform}
+body.hovering #pill{opacity:1;scale:1}
+body.focus #pill,body.sets #pill{opacity:0;scale:.3}
+/* close */
+#x{position:fixed;right:calc(var(--n)*440);top:calc(var(--n)*80);width:calc(var(--n)*46);height:calc(var(--n)*46);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;z-index:9;opacity:0;pointer-events:none;transform:scale(.5) rotate(-90deg);transition:opacity .3s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+body.focus #x{opacity:1;pointer-events:auto;transform:scale(1) rotate(0)}
+#x svg{width:calc(var(--n)*18);height:calc(var(--n)*18)}
+/* hint */
+#hint{position:fixed;z-index:8;height:calc(var(--n)*40);padding:0 calc(var(--n)*18);border-radius:999px;background:#111;display:flex;align-items:center;gap:calc(var(--n)*10);font-weight:800;font-size:calc(var(--n)*15);white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .45s .5s,transform .45s .5s}
+body.focus #hint{opacity:1;transform:translateY(0)}
+body.drag #hint{opacity:0;transition-delay:0s}
+#hint svg{width:calc(var(--n)*22);height:calc(var(--n)*22)}
+/* receipt */
+#rc{position:fixed;right:calc(var(--n)*90);top:0;width:calc(var(--n)*330);background:#fff;color:#111;padding:calc(var(--n)*22) calc(var(--n)*24) calc(var(--n)*26);box-shadow:0 calc(var(--n)*12) calc(var(--n)*24) #0002;z-index:7;transform:translateY(-110%);transition:transform .8s cubic-bezier(.7,0,.15,1);will-change:transform;contain:layout paint;direction:rtl}
+body.focus #rc{transform:translateY(calc(var(--n)*70))}
+#rc::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--n)*-10);height:calc(var(--n)*10);background:linear-gradient(45deg,transparent 33.33%,#fff 33.33%,#fff 66.66%,transparent 66.66%) 0 0/calc(var(--n)*10) calc(var(--n)*10),linear-gradient(-45deg,transparent 33.33%,#fff 33.33%,#fff 66.66%,transparent 66.66%) 0 0/calc(var(--n)*10) calc(var(--n)*10)}
+#rc .h{font-family:"Archivo","Arial Black",sans-serif;font-style:italic;font-weight:900;font-size:calc(var(--n)*40);text-align:center;line-height:1}
+#rc .meta{text-align:center;font-weight:600;font-size:calc(var(--n)*12);letter-spacing:.04em;color:#444;margin-top:calc(var(--n)*6)}
+#rc ul{list-style:none;border-top:1px dashed #999;margin-top:calc(var(--n)*12);padding-top:calc(var(--n)*6)}
+#rc li{display:grid;grid-template-columns:calc(var(--n)*26) 1fr auto;gap:calc(var(--n)*8);align-items:center;font-weight:700;font-size:calc(var(--n)*16);padding:calc(var(--n)*7) 0;border-bottom:1px dashed #ccc}
+#rc li s{text-decoration:none;color:#999;font-weight:600}
+#rc .sum{display:flex;justify-content:space-between;font-size:calc(var(--n)*13);color:#555;margin-top:calc(var(--n)*10);font-weight:600}
+#rc .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:calc(var(--n)*6)}
+#rc .tot b{font-weight:700;font-size:calc(var(--n)*13);letter-spacing:.06em}
+#rc .tot span{font-weight:800;font-size:calc(var(--n)*34);font-variant-numeric:tabular-nums}
+#rc .add{width:100%;height:calc(var(--n)*42);background:#111;color:#fff;font-weight:800;font-size:calc(var(--n)*14);letter-spacing:.02em;border-radius:calc(var(--n)*3);margin-top:calc(var(--n)*14);transition:background .25s}
+#rc .bar{height:calc(var(--n)*44);margin-top:calc(var(--n)*14);background:repeating-linear-gradient(90deg,#111 0 1px,transparent 1px 3px,#111 3px 4px,transparent 4px 7px,#111 7px 9px,transparent 9px 12px)}
+#rc .ty{text-align:center;font-weight:700;font-size:calc(var(--n)*11);letter-spacing:.02em;margin-top:calc(var(--n)*10)}
+/* fly thumb */
+.fly{position:fixed;width:60px;height:60px;border-radius:50%;z-index:30;pointer-events:none;background-repeat:no-repeat;background-size:1600px 900px;box-shadow:0 6px 18px #0003}
+/* shop strip link */
+#shoplink{position:fixed;left:calc(var(--n)*30);bottom:calc(var(--n)*210);z-index:6;display:flex;align-items:center;gap:calc(var(--n)*10);font-weight:700;font-size:calc(var(--n)*15);opacity:0;transition:opacity .6s .8s}
+body:not(.pre) #shoplink{opacity:1}
+body.focus #shoplink,body.sets #shoplink{opacity:0}
+#shoplink u{text-decoration:none;border-bottom:calc(var(--n)*1.5) solid #fff;padding-bottom:calc(var(--n)*2)}
+@media (max-width:760px){
+  #tg{width:calc(var(--n)*38);height:calc(var(--n)*132);right:calc(var(--n)*14)}
+  #qr{display:none}
+  #bot{padding:0 calc(var(--n)*14) calc(var(--n)*16);gap:calc(var(--n)*8);height:calc(var(--n)*150)}
+  #idx{width:calc(var(--n)*170)}
+  #nmask{height:calc(var(--n)*58)}
+  #nname{font-size:calc(var(--n)*44)}
+  #chips{gap:calc(var(--n)*8);overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:calc(var(--n)*2)}
+  #chips::-webkit-scrollbar{display:none}
+  .chip{width:calc(var(--n)*186);height:calc(var(--n)*58);flex:0 0 auto}
+  .chip .th{width:calc(var(--n)*46);height:calc(var(--n)*46)}
+  .chip .tx b,.chip .tx i{font-size:calc(var(--n)*14)}
+  #shopthis .t{display:none}
+  #shopthis .c{width:calc(var(--n)*52);height:calc(var(--n)*52)}
+  #rc{right:calc(var(--n)*10);width:calc(var(--n)*300)}
+  #x{right:calc(var(--n)*16);top:calc(var(--n)*64)}
+  #shoplink{bottom:auto;top:calc(var(--n)*110)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01s!important;animation-duration:.01s!important}
+}
+</style>
+</head>
+<body class="pre">
+<div id="flood"></div>
+<div id="stage">
+  <div id="far"></div>
+  <div id="word"></div>
+  <div id="figs"></div>
+</div>
+<div id="ui">
+  <div id="top">
+    <div class="l">
+      <span id="clk">00:00</span>
+      <svg class="sig" viewBox="0 0 20 12" fill="none"><rect x="0" y="8" width="3" height="4" fill="#fff"/><rect x="5" y="5" width="3" height="7" fill="#fff"/><rect x="10" y="2" width="3" height="10" fill="#fff"/><rect x="15" y="0" width="3" height="12" fill="#fff" opacity=".35"/></svg>
+      <span>مجسمات</span>
+    </div>
+    <div id="logo">FIGGO<sup>®</sup></div>
+    <div class="r">
+      <span class="batt"></span><span>100%</span>
+      <a id="bag" href="shop.html#cart">السلة (<span id="bagc">0</span>)</a>
+    </div>
+  </div>
+  <div id="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges"><rect width="25" height="25" fill="#fff"/><g fill="#111"></g></svg></div>
+  <div id="tg" data-on="0" role="group" aria-label="طريقة العرض">
+    <div class="kn"></div>
+    <button id="tgF" aria-pressed="true"><span>المجسمات</span></button>
+    <button id="tgS" aria-pressed="false"><span>الأطقم</span></button>
+  </div>
+  <div id="bot">
+    <div id="idx">
+      <div class="row"><span id="num">01 / 08</span><button id="dots" aria-label="افتح المجسم">···</button></div>
+      <div id="nmask"><div id="nname">BUBBLE</div></div>
+    </div>
+    <div id="chips"></div>
+    <div id="shopthis"><span class="t">اشتري ده</span><button class="c" id="addfig" aria-label="ضيف المجسم للسلة"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <a id="shoplink" href="shop.html">المتجر كامل — ملابس وإكسسوارات <u>ادخل</u></a>
+</div>
+<div id="pill">شوف</div>
+<button id="x" aria-label="اقفل"><svg viewBox="0 0 18 18" stroke="#111" stroke-width="2.6" fill="none"><path d="M2 2l14 14M16 2L2 16"/></svg></button>
+<div id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 12a9 4 0 0 0 18 0M21 12l-3-2M21 12l-2 3"/></svg><span>اسحب لتدوير · 360°</span></div>
+<aside id="rc" aria-label="إيصال القطعة">
+  <div class="h">FIGGO<sup style="font-size:.35em;vertical-align:.95em">®</sup></div>
+  <div class="meta" id="rcmeta"></div>
+  <ul id="rcitems"></ul>
+  <div class="sum"><span>المجموع</span><span id="rcsub"></span></div>
+  <div class="sum"><span>خصم الدروب كله 10%</span><span id="rcdisc"></span></div>
+  <div class="tot"><b>الإجمالي</b><span id="rctot"></span></div>
+  <button class="add" id="rcadd">ضيف الدروب كله للسلة ←</button>
+  <div class="bar"></div>
+  <div class="ty">شكرًا إنك بتجمع FIGGO.</div>
+</aside>
+<script src="data.js"></script>
+<script src="figgo.js"></script>
+</body>
+</html>
